@@ -6,19 +6,19 @@ layout: default
 <!-- Datapoints -->
 <div class="stats-row stats-row--four" role="region" aria-label="Global dataset statistics">
     <div class="stat-cell">
-        <span class="stat-num">3.17B</span>
+        <span class="stat-num">1.82B</span>
         <span class="stat-lab">Field polygons</span>
     </div>
     <div class="stat-cell">
-        <span class="stat-num">241</span>
-        <span class="stat-lab">Countries &amp; territories</span>
+        <span class="stat-num">9</span>
+        <span class="stat-lab">Annual maps</span>
     </div>
     <div class="stat-cell">
-        <span class="stat-num">10m</span>
+        <span class="stat-num">2.5m</span>
         <span class="stat-lab">Resolution</span>
     </div>
     <div class="stat-cell">
-        <span class="stat-num">2024&ndash;25</span>
+        <span class="stat-num">2017&ndash;25</span>
         <span class="stat-lab">Global coverage</span>
     </div>
 </div>
@@ -91,7 +91,14 @@ layout: default
     <div class="news-scroll-wrap">
     <div class="news-list">
         <div class="news-item">
-            <span class="news-badge news-badge--highlight">Global Release</span>
+            <span class="news-badge news-badge--highlight">Global 2nd Edition</span>
+            <div class="news-body">
+                <strong>FTW Global Data 2nd Edition &mdash; 1.82B field polygons, 2017&ndash;2025, at 2.5m resolution</strong>
+                <p>Annual field boundary predictions for every year from 2017 to 2025, produced from 2.5m field and boundary probabilities on <a href="https://source.coop/tge-labs/sentinel-2-quarterly-cloudless-mosaics/" target="_blank" rel="noopener noreferrer">Sentinel-2 quarterly cloudless mosaics</a> and delineated with BoundaryVote. Explore it in the <a href="https://research.taylorgeospatial.org/global-ftw-2e/web/" target="_blank" rel="noopener noreferrer">2nd Edition preview map</a>, browse the <a href="https://browser.portolan-sdi.org/#/external/data.source.coop/ftw/global-data-2e/catalog.json" target="_blank" rel="noopener noreferrer">catalog</a>, or download the GeoParquet and probability COGs from <a href="https://source.coop/ftw/global-data-2e" target="_blank" rel="noopener noreferrer">Source Cooperative</a>. Counts are as of Dec 4, 2026 and still growing as years are reprocessed.</p>
+            </div>
+        </div>
+        <div class="news-item">
+            <span class="news-badge news-badge--highlight">Global 1st Edition</span>
             <div class="news-body">
                 <strong>FTW global field boundaries released &mdash; 3.17B polygons across 241 countries and territories</strong>
                 <p>A global 10m field boundary dataset covering 2024 (1.62B polygons) and 2025 (1.55B polygons), produced by running the FTW PRUE model worldwide. Funded by <a href="https://taylorgeospatial.org" target="_blank" rel="noopener noreferrer">Taylor Geospatial</a> and run on the <a href="https://wherobots.com" target="_blank" rel="noopener noreferrer">Wherobots</a> RasterFlow platform. Browse in the <a href="https://fieldsofthe.world/ftw-inference-app" target="_blank" rel="noopener noreferrer">Explorer App</a> or download from <a href="https://source.coop/ftw/global-data" target="_blank" rel="noopener noreferrer">Source Cooperative</a>. See the <a href="https://aka.ms/ftw-global-paper" target="_blank" rel="noopener noreferrer">preprint</a> for more information.</p>
@@ -173,10 +180,12 @@ layout: default
     <div class="app-showcase">
         <div class="app-showcase-text">
             <h2>Explore the global dataset or run inference yourself</h2>
-            <p>Pan the world map to browse 3.17B field boundaries, download polygons for any region, or optionally run inference directly in your browser — pick a model and a Sentinel-2 tile and go. No code, no setup, no downloads required.</p>
-            <p>The full dataset is publicly available on <a href="https://source.coop/ftw/global-data" target="_blank" rel="noopener noreferrer">Source Cooperative</a>. The <a href="https://app.earthmover.io/marketplace/69e935646f290ce55a5b5c7a" target="_blank" rel="noopener noreferrer">predictions</a> and <a href="https://app.earthmover.io/marketplace/69e9378f67bd894513461947" target="_blank" rel="noopener noreferrer">Sentinel-2 mosaics</a> are also available through the Earthmover Marketplace.</p>
+            <p>Pan the world map to browse 3.17B 1st Edition field boundaries, download polygons for any region, or optionally run inference directly in your browser — pick a model and a Sentinel-2 tile and go. No code, no setup, no downloads required. The Explorer App serves the 1st Edition (10m, 2024&ndash;2025).</p>
+            <p>The <strong>2nd Edition</strong> (1.82B polygons, 2017&ndash;2025, 2.5m probabilities) has its own <a href="https://research.taylorgeospatial.org/global-ftw-2e/web/" target="_blank" rel="noopener noreferrer">preview map</a> where you can switch years and compare predictions against the imagery they came from. It lives at a separate URL from the Explorer App.</p>
+            <p>Both editions are publicly available on Source Cooperative: <a href="https://source.coop/ftw/global-data-2e" target="_blank" rel="noopener noreferrer">2nd Edition</a> and <a href="https://source.coop/ftw/global-data" target="_blank" rel="noopener noreferrer">1st Edition</a>. The <a href="https://app.earthmover.io/marketplace/69e935646f290ce55a5b5c7a" target="_blank" rel="noopener noreferrer">predictions</a> and <a href="https://app.earthmover.io/marketplace/69e9378f67bd894513461947" target="_blank" rel="noopener noreferrer">Sentinel-2 mosaics</a> are also available through the Earthmover Marketplace.</p>
             <div class="cta-buttons" style="justify-content:flex-start; margin-top:1.25rem;">
                 <a href="https://fieldsofthe.world/ftw-inference-app" target="_blank" rel="noopener noreferrer" class="cta-primary">Open Explorer App</a>
+                <a href="https://research.taylorgeospatial.org/global-ftw-2e/web/" target="_blank" rel="noopener noreferrer" class="cta-ghost">2nd Edition Preview Map</a>
                 <a href="tutorial.html" class="cta-ghost">View Tutorial</a>
             </div>
         </div>
