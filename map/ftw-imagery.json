@@ -1856,6 +1856,27 @@
           15
         ]
       }
+    },
+    {
+      "id": "roads_oneway",
+      "type": "symbol",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "minzoom": 16,
+      "filter": [
+        "==",
+        [
+          "get",
+          "oneway"
+        ],
+        "yes"
+      ],
+      "layout": {
+        "symbol-placement": "line",
+        "icon-image": "arrow",
+        "icon-rotate": 90,
+        "symbol-spacing": 100
+      }
     }
   ],
   "glyphs": "https://tiles.portolan-sdi.org/basemaps/fonts/{fontstack}/{range}.pbf",

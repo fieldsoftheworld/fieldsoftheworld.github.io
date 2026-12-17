@@ -44,7 +44,11 @@ function createStyledLayer(filename, { title, declutter = false }) {
         displayInLayerSwitcher: false,
         title,
     });
-    applyStyle(layer, styleUrl(filename));
+    // Nothing awaits this, so a failed fetch would otherwise leave the
+    // layer silently blank with only an unhandled rejection to show for it.
+    applyStyle(layer, styleUrl(filename)).catch((error) => {
+        console.error(`basemap: could not apply ${filename}`, error);
+    });
     return layer;
 }
 

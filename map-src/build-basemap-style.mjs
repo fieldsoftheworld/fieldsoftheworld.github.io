@@ -346,17 +346,43 @@ function buildStyle(name, styleLayers) {
   };
 }
 
-const ground = withMixedCaseLabels(layers("protomaps", FTW_FLAVOR, { lang: "en" }));
-const imagery = withWaterLabelHalo(
-  withShieldTextColor(
-    withMixedCaseLabels(layers("protomaps", FTW_IMAGERY_FLAVOR, { lang: "en" })),
-    "#1f2d36",
+const ground = withLegiblePoiFallback(
+  withMixedCaseLabels(layers("protomaps", FTW_FLAVOR, { lang: "en" })),
+  FTW_FLAVOR.city_label,
+);
+const imagery = withLegiblePoiFallback(
+  withWaterLabelHalo(
+    withShieldTextColor(
+        withMixedCaseLabels(layers("protomaps", FTW_IMAGERY_FLAVOR, { lang: "en" })),
+      "#1f2d36",
+    ),
+    HALO,
   ),
-  HALO,
+  "#ffffff",
 );
 
-const isLabel = (layer) => layer.type === "symbol";
-const isLine = (layer) => layer.type === "line";
+// Upstream spends `earth` on the `pois` layer twice: as the text-halo-color
+// AND as the fallback text-color for any POI whose `kind` is outside the
+// enumerated buckets. Both ends of that resolve to the same value, so those
+// POIs render as text on a halo of its own colour -- invisible. Upstream's
+// own light flavor has the same collision. Give the fallback the city label
+// colour instead, which is legible against either halo.
+function withLegiblePoiFallback(generated, color) {
+  return generated.map((layer) => {
+    if (layer.id !== "pois" || !Array.isArray(layer.paint?.["text-color"])) {
+      return layer;
+    }
+    const expression = [...layer.paint["text-color"]];
+    expression[expression.length - 1] = color;
+    return { ...layer, paint: { ...layer.paint, "text-color": expression } };
+  });
+}
+
+// `roads_oneway` is a symbol layer, so it would otherwise be split into the
+// labels document and drawn above the field polygons along with the place
+// names. Oneway arrows belong with the roads they annotate.
+const isLabel = (layer) => layer.type === "symbol" && layer.id !== "roads_oneway";
+const isLine = (layer) => layer.type === "line" || layer.id === "roads_oneway";
 
 // Four documents rather than one, because the map needs the basemap's pieces
 // at different heights in its layer stack.

@@ -6,6 +6,7 @@ import { createMapAttribution } from './components/MapAttribution.js';
 import { createLegend } from './components/MapLegend.js';
 import { createMapPopup } from './components/MapPopup.js';
 import { handleMapClick, handleMapMoveEnd, handleMapPointerMove } from './functions/MapUtils.js';
+import { createYearSelector } from './functions/YearSelection.js';
 import { createFieldsOfTheWorldLayer } from './layers/FieldsOfTheWorldLayer.js';
 import { createSentinelLayersGroup } from './layers/SentinelLayersGroup.js';
 import { createBasemapLayers } from './layers/Baselayer.js';
@@ -30,7 +31,7 @@ const map = new Map({
 // data patch never swallows a city name. See layers/Baselayer.js.
 const s2Layers = createSentinelLayersGroup(map);
 map.addLayer(basemap.imageryRoads);
-createFieldsOfTheWorldLayer(map);
+const fields = createFieldsOfTheWorldLayer(map);
 map.addLayer(basemap.groundLabels);
 map.addLayer(basemap.imageryLabels);
 
@@ -40,14 +41,22 @@ createLegend(map);
 // Create popup and overlay
 const { popup, overlay } = createMapPopup(map);
 
-// Add event listeners to the map
-map.on('click', event => handleMapClick(event, map, s2Layers, overlay, popup));
-map.on('pointermove', event => handleMapPointerMove(event, map));
-map.on('moveend', () => handleMapMoveEnd(overlay));
-
 // Create attribution elements
 const attribution = createMapAttribution(map);
 createBaseMapAttribution(map);
 
+// The one way to change the selected Sentinel-2 year, shared by the layer
+// switcher and by clicking a field. See functions/YearSelection.js.
+const selectYear = createYearSelector({
+  s2Layers,
+  setImageryMode: basemap.setImageryMode,
+  attribution,
+});
+
+// Add event listeners to the map
+map.on('click', event => handleMapClick(event, map, fields, selectYear, overlay, popup));
+map.on('pointermove', event => handleMapPointerMove(event, map, fields));
+map.on('moveend', () => handleMapMoveEnd(overlay));
+
 // Add custom layer switcher to map
-createCustomLayerSwitcher(s2Layers, attribution, map, basemap.setImageryMode);
+createCustomLayerSwitcher(s2Layers, map, selectYear);

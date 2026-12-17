@@ -1,6 +1,6 @@
 const IGNORE_PROPS = ['geometry', 'bbox.xmin', 'bbox.xmax', 'bbox.ymin', 'bbox.ymax', 'layer'];
 
-export function getSelectedFieldBoundary(event, features, s2Layers, overlay) {
+export function getSelectedFieldBoundary(event, features, selectYear, overlay) {
   let content = '';
   for (const feature of features) {
     const properties = feature.getProperties();
@@ -25,11 +25,13 @@ export function getSelectedFieldBoundary(event, features, s2Layers, overlay) {
     }
 
     content += '</ul>';
-    const selectedYear = getYearFromTimestamp(properties.determination_datetime.split('T')[0]);
+    // Optional chaining because a feature without this property must not
+    // take the whole click handler down with it.
+    const selectedYear = getYearFromTimestamp(
+      properties.determination_datetime?.split('T')[0]
+    );
     if (selectedYear) {
-      s2Layers.forEach(layer => {
-        layer.setVisible(layer.get('title') === selectedYear.toString());
-      });
+      selectYear(selectedYear);
     }
   }
 
@@ -52,29 +54,24 @@ export function getYearFromTimestamp(timestamp) {
   return null;
 }
 
-export function handleMapClick(event, map, s2Layers, overlay, popup) {
-  const features = map.getFeaturesAtPixel(event.pixel);
+// Only the field polygons are clickable. Without this filter the search
+// runs over every layer top-down, and since the basemap labels are drawn
+// ABOVE the fields, a click on any glyph -- a city name, a POI, a road
+// shield -- would return that basemap feature first and the popup would
+// never see the field underneath it.
+function fieldsOnly(fieldsLayer) {
+  return { layerFilter: (layer) => layer === fieldsLayer };
+}
+
+export function handleMapClick(event, map, fieldsLayer, selectYear, overlay, popup) {
+  const features = map.getFeaturesAtPixel(event.pixel, fieldsOnly(fieldsLayer));
   if (features.length > 0) {
-    const content = getSelectedFieldBoundary(event, features, s2Layers, overlay);
-    popup.innerHTML = content;
-    
-    // Get the year from the feature
-    const year = getYearFromTimestamp(features[0].getProperties().determination_datetime?.split('T')[0]);
-    
-    // Find and check the corresponding checkbox
-    const checkboxes = document.querySelectorAll('.layer-options input[type="checkbox"]');
-    checkboxes.forEach(checkbox => {
-      if (checkbox.getAttribute('data-year') === year.toString()) {
-        checkbox.checked = true;
-      } else {
-        checkbox.checked = false;
-      }
-    });
+    popup.innerHTML = getSelectedFieldBoundary(event, features, selectYear, overlay);
   }
 }
 
-export function handleMapPointerMove(event, map) {
-  const hit = map.hasFeatureAtPixel(event.pixel);
+export function handleMapPointerMove(event, map, fieldsLayer) {
+  const hit = map.hasFeatureAtPixel(event.pixel, fieldsOnly(fieldsLayer));
   map.getTargetElement().style.cursor = hit ? 'pointer' : '';
 }
 

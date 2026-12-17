@@ -1,4 +1,4 @@
-export function createCustomLayerSwitcher(s2Layers, attribution, map, setImageryMode) {
+export function createCustomLayerSwitcher(s2Layers, map, selectYear) {
   const container = document.createElement('div');
   container.className = 'custom-layer-switcher';
 
@@ -21,33 +21,14 @@ export function createCustomLayerSwitcher(s2Layers, attribution, map, setImagery
   `;
   container.appendChild(s2Group);
 
+  // Every one of these does the same thing: hand the chosen year, or null,
+  // to the shared selector, which owns the rasters, the basemap palette,
+  // the attribution and the state of these very checkboxes. Clicking a
+  // field polygon enters by the same door.
   container.querySelectorAll('input[name="s2"]').forEach(checkbox => {
     checkbox.addEventListener('change', (e) => {
-      if (e.target.checked) {
-        // If checking, uncheck all others first
-        container.querySelectorAll('input[name="s2"]').forEach(input => {
-          if (input !== e.target) {
-            input.checked = false;
-          }
-        });
-        s2Layers.forEach(layer => {
-          layer.setVisible(layer.get('title') === e.target.value);
-          if (layer.get('title') === e.target.value) {
-            // Show attribution for selected layer
-            attribution.innerHTML = `Sentinel-2 cloudless - <a href="https://s2maps.eu" target="_blank">https://s2maps.eu</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data ${e.target.value})`;
-            attribution.style.display = 'block';
-          }
-        });
-        // Imagery hides the pale basemap entirely, so swap the basemap to
-        // the palette built for a dark background.
-        setImageryMode(true);
-      } else {
-        // If unchecking, hide all s2 layers and attribution
-        s2Layers.forEach(layer => layer.setVisible(false));
-        attribution.style.display = 'none';
-        setImageryMode(false);
-      }
+      selectYear(e.target.checked ? e.target.value : null);
     });
   });
   map.getTargetElement().appendChild(container);
-} 
+}

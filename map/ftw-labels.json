@@ -934,27 +934,6 @@
       }
     },
     {
-      "id": "roads_oneway",
-      "type": "symbol",
-      "source": "protomaps",
-      "source-layer": "roads",
-      "minzoom": 16,
-      "filter": [
-        "==",
-        [
-          "get",
-          "oneway"
-        ],
-        "yes"
-      ],
-      "layout": {
-        "symbol-placement": "line",
-        "icon-image": "arrow",
-        "icon-rotate": 90,
-        "symbol-spacing": 100
-      }
-    },
-    {
       "id": "roads_labels_minor",
       "type": "symbol",
       "source": "protomaps",
@@ -6664,7 +6643,7 @@
             ]
           ],
           "#8a7f6b",
-          "#f8f7f2"
+          "#004747"
         ],
         "text-halo-color": "#f8f7f2",
         "text-halo-width": 1
