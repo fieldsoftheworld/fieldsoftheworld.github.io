@@ -14,14 +14,36 @@
 // cartography along with it.
 //
 // Why a style of our own, rather than one of the service's: this map's whole
-// job is to show field boundary polygons coloured by collection year, on an
-// RdYlBu ramp running from dark red through yellow to dark blue. A general
-// basemap has no reason to stay out of those hues, and `portolan-positron`'s
-// blue-grey water and dusty-rose boundaries sit right in them. The palette
-// below is built from the FTW brand tokens in `static/css/styles.css` -- deep
-// teal, meadow green, yellow-green, powder blue -- which between them avoid the
-// whole red-to-orange end of that ramp, and are held far enough down in
-// saturation that the blue end still reads as data rather than as basemap.
+// job is to carry FTW's own data, and the FTW overlays own an enormous slice
+// of the colour wheel. Between the STAC styles published with Global FTW 2e
+// and the Taylor Geospatial viewer, the ramps in use are YlGnBu, YlGn,
+// viridis and RdYlGn; together they occupy cream-yellow, the entire
+// yellow-green through dark-green run, teal, mid-blue, navy, viridis purple
+// and RdYlGn red. This map's own field polygons add an RdYlBu year ramp on
+// top of that.
+//
+// So the basemap is deliberately NOT green, even though green is the obvious
+// brand move. Three collisions forced it:
+//
+//   1. Yellow-green farmland and sage woodland land inside the lowest bins of
+//      the coverage and count ramps (#ffffd9, #edf8b1, #d9f0a3). Most A5 cells
+//      globally sit in those bins, so "a little farmland" stopped being
+//      distinguishable from "no data over farmland" -- the exact distinction a
+//      coverage map exists to make.
+//   2. Powder-blue water sat in the #7fcdbb--#41b6c4 band. With
+//      `fill-antialias: false` on a contiguous cell mosaic, coastlines
+//      disappeared into the sea.
+//   3. Above z9 both products draw field polygons as flat #33a02c at 0.25
+//      opacity. A faint green wash over a green basemap is close to invisible,
+//      and that is the layer users are actually here to read.
+//
+// The answer is to keep the structure -- pale, high-value, low-contrast -- and
+// rotate the land out of green into warm neutral. Everything below sits under
+// roughly 6% saturation, so farmland and woodland separate by value rather
+// than hue. That is still on-brand: it reads as the desaturated Shadow
+// (#86775b) family, and warm ecru/taupe is the one earth tone none of the
+// ramps touch. Deep teal survives as label ink, where its value contrast does
+// the work and no fill competes with it.
 
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -34,128 +56,150 @@ const ATTRIBUTION = "© OpenStreetMap contributors, Protomaps";
 // FTW brand tokens, from static/css/styles.css :root.
 const CYPRUS = "#004747";
 const MOUNTAIN_MEADOW = "#22a070";
-const YELLOW_GREEN = "#c0d85b";
 
-// Tints of those tokens. Land is a near-white with the faintest cyprus cast,
-// so the page and the map read as one surface; everything else is placed
-// relative to it.
+// Tints of Shadow. Land is a near-white warm ecru, so the page and the map
+// read as one surface; everything else is placed relative to it.
 const FTW_FLAVOR = {
-  background: "#f4f7f5",
-  earth: "#f6f8f6",
+  background: "#f6f5f0",
+  earth: "#f8f7f2",
 
-  // Vegetation in the brand's two greens, at the strength of a watermark.
-  // Farmland is deliberately the most present of them: it is what this map
-  // is about, and it gives the field polygons somewhere to belong.
-  park_a: "#e4eee1",
-  park_b: "#cfe3cb",
-  wood_a: "#e1ece0",
-  wood_b: "#c9e0c8",
-  scrub_a: "#e9eedd",
-  scrub_b: "#d8e4bd",
+  // Vegetation as warm neutral, at the strength of a watermark, separated
+  // from open land by value rather than hue. Farmland is still the most
+  // present of them -- it is what this map is about -- but it no longer
+  // argues with the low bins of the coverage and count ramps.
+  park_a: "#ebe8dc",
+  park_b: "#dcd7c6",
+  wood_a: "#e8e5d9",
+  wood_b: "#d8d3c2",
+  scrub_a: "#edeae0",
+  scrub_b: "#ded9c8",
 
-  hospital: "#eceeee",
-  industrial: "#ebeeee",
-  school: "#eceeea",
-  pedestrian: "#eaeeeb",
-  glacier: "#f4f9fa",
-  sand: "#f1f1e4",
-  beach: "#f1efdf",
-  aerodrome: "#e9eded",
-  runway: "#fafcfb",
-  zoo: "#e6eee6",
-  military: "#eceeec",
+  hospital: "#eeece6",
+  industrial: "#edebe5",
+  school: "#eeece4",
+  pedestrian: "#ecebe3",
+  glacier: "#f7f8f9",
+  sand: "#f2efe2",
+  beach: "#f2eedd",
+  aerodrome: "#ebe9e3",
+  runway: "#fbfaf7",
+  zoo: "#e9e7dd",
+  military: "#edebe4",
 
-  // Powder blue, well below the saturation of the overlay's 2017-2019 blues.
-  water: "#cfe3e8",
+  // Barely blue. Full-chroma Powder Blue sits in the #7fcdbb--#41b6c4 band
+  // the coverage ramp uses for its 10-50% classes, which is how coastlines
+  // vanished; this is pulled most of the way to neutral so the sea still
+  // reads as sea while staying out of that corridor.
+  water: "#dde5e7",
 
-  tunnel_other_casing: "#e4eae8",
-  tunnel_minor_casing: "#e4eae8",
-  tunnel_link_casing: "#dfe7e4",
-  tunnel_major_casing: "#d9e3e0",
-  tunnel_highway_casing: "#d2dedb",
-  tunnel_other: "#eff3f1",
-  tunnel_minor: "#eff3f1",
-  tunnel_link: "#eff3f1",
-  tunnel_major: "#edf2f0",
-  tunnel_highway: "#edf2f0",
+  tunnel_other_casing: "#e8e4d8",
+  tunnel_minor_casing: "#e8e4d8",
+  tunnel_link_casing: "#e2ded0",
+  tunnel_major_casing: "#dcd7c7",
+  tunnel_highway_casing: "#d4cfbd",
+  tunnel_other: "#f2f1ea",
+  tunnel_minor: "#f2f1ea",
+  tunnel_link: "#f2f1ea",
+  tunnel_major: "#f0efe8",
+  tunnel_highway: "#f0efe8",
 
-  pier: "#e9eeec",
-  buildings: "#e2e9e6",
+  pier: "#ebe9e1",
+  buildings: "#e6e2d6",
 
-  // Roads: white, cased in a desaturated cyprus. The casing is what ties the
-  // street network to the brand without putting colour into the fill.
-  minor_service_casing: "#e5ebe9",
-  minor_casing: "#dde6e3",
-  link_casing: "#d3dedb",
-  major_casing_late: "#d3dedb",
-  highway_casing_late: "#c4d4d0",
-  other: "#f1f5f3",
-  minor_service: "#fcfdfd",
-  minor_a: "#fcfdfd",
+  // Roads: white, cased in a desaturated Shadow. The casing is what gives the
+  // street network its warmth without putting colour into the fill.
+  minor_service_casing: "#e8e4d8",
+  minor_casing: "#e1dccd",
+  link_casing: "#d7d2c0",
+  major_casing_late: "#d7d2c0",
+  highway_casing_late: "#c8c2ab",
+  other: "#f3f2eb",
+  minor_service: "#fdfdfb",
+  minor_a: "#fdfdfb",
   minor_b: "#ffffff",
   link: "#ffffff",
-  major_casing_early: "#d3dedb",
+  major_casing_early: "#d7d2c0",
   major: "#ffffff",
-  highway_casing_early: "#c4d4d0",
+  highway_casing_early: "#c8c2ab",
   highway: "#ffffff",
-  railway: "#b3c2bf",
+  railway: "#bdb7a4",
 
-  boundaries: "#9fb5b1",
+  boundaries: "#b3ab95",
 
-  bridges_other_casing: "#e5ebe9",
-  bridges_minor_casing: "#dde6e3",
-  bridges_link_casing: "#d3dedb",
-  bridges_major_casing: "#d3dedb",
-  bridges_highway_casing: "#c4d4d0",
-  bridges_other: "#f1f5f3",
+  bridges_other_casing: "#e8e4d8",
+  bridges_minor_casing: "#e1dccd",
+  bridges_link_casing: "#d7d2c0",
+  bridges_major_casing: "#d7d2c0",
+  bridges_highway_casing: "#c8c2ab",
+  bridges_other: "#f3f2eb",
   bridges_minor: "#ffffff",
   bridges_link: "#ffffff",
   bridges_major: "#ffffff",
   bridges_highway: "#ffffff",
 
-  // Labels in cyprus, stepped down by importance. A city name is the brand
-  // colour outright; everything below it is the same hue losing contrast.
-  roads_label_minor: "#8aa29e",
-  roads_label_minor_halo: "#ffffff",
-  roads_label_major: "#6e8c87",
-  roads_label_major_halo: "#ffffff",
-  ocean_label: "#7fa8ae",
-  subplace_label: "#86a09b",
-  subplace_label_halo: "#ffffff",
+  // Labels in cyprus, ranked darkest-first: country, city, state,
+  // neighbourhood, address. Teal is kept here precisely because nothing else
+  // on the map is chromatic any more, so it carries the brand on its own, and
+  // because its value contrast survives the pale ramp bins. Halos are the
+  // near-white of the land rather than pure white, so they read as a gap in
+  // the ground instead of a bright outline.
+  roads_label_minor: "#9a948a",
+  roads_label_minor_halo: "#faf9f6",
+  roads_label_major: "#7d786d",
+  roads_label_major_halo: "#faf9f6",
+  ocean_label: "#8fa3a8",
+  subplace_label: "#8d9794",
+  subplace_label_halo: "#faf9f6",
   city_label: CYPRUS,
-  city_label_halo: "#ffffff",
-  state_label: "#8fa8a3",
-  state_label_halo: "#ffffff",
-  country_label: "#39706a",
-  address_label: "#9bb0ac",
-  address_label_halo: "#ffffff",
+  city_label_halo: "#faf9f6",
+  state_label: "#7f8c89",
+  state_label_halo: "#faf9f6",
+  country_label: "#00312f",
+  address_label: "#9aa3a0",
+  address_label_halo: "#faf9f6",
 
-  // POI icons on the brand's greens and teals, plus one muted burning-orange
-  // for the categories upstream colours red -- kept dull so it never reads as
-  // a 2023/2024 field polygon.
+  // POI icons are small and few, so they can hold chroma the fills cannot.
+  // Meadow green stays here for that reason. The red-ish categories use a
+  // muted clay, kept dull so an icon never reads as a 2023/2024 field.
   pois: {
     blue: "#3f7f8c",
     green: MOUNTAIN_MEADOW,
     lapis: "#44707f",
     pink: "#8a7f6b",
     red: "#b07a56",
-    slategray: "#6f7f7c",
+    slategray: "#7b7668",
     tangerine: "#a87d4a",
     turquoise: "#2f8f88",
   },
 
-  // Land cover at world and regional zooms. Farmland leans on the brand's
-  // yellow-green; forest on meadow green; everything else recedes.
+  // Land cover at world and regional zooms, where the A5 cell mosaic is
+  // contiguous and covers most of the map at 0.8 opacity. These are the
+  // fills that were colliding with the ramps' low bins, so they are the most
+  // thoroughly neutralised: farmland stays the most present by value, forest
+  // sits a step darker, and nothing here carries a hue the data uses.
   landcover: {
-    grassland: "#e9f0dd",
-    barren: "#f0efe3",
-    urban_area: "#eceeec",
-    farmland: "#e8f0d6",
-    glacier: "#f6fafb",
-    scrub: "#ebefdc",
-    forest: "#dcebdb",
+    grassland: "#efece0",
+    barren: "#f2f0e6",
+    urban_area: "#edebe4",
+    farmland: "#efece0",
+    glacier: "#f8f9fa",
+    scrub: "#ebe8dc",
+    forest: "#e4e1d5",
   },
 };
+
+// Upstream sets country, region, neighbourhood and ocean labels in all caps.
+// Mixed case is easier to read at a glance and far kinder to long names and
+// non-Latin scripts, so the caps come off and weight, size and colour carry
+// the hierarchy instead -- the same treatment the Portolan styles get.
+function withMixedCaseLabels(generated) {
+  return generated.map((layer) => {
+    if (layer.layout?.["text-transform"] !== "uppercase") return layer;
+    const { "text-transform": _dropped, ...layout } = layer.layout;
+    if (layer.id === "places_region") layout["text-font"] = ["Noto Sans Medium"];
+    return { ...layer, layout };
+  });
+}
 
 const style = {
   version: 8,
@@ -167,7 +211,7 @@ const style = {
       attribution: ATTRIBUTION,
     },
   },
-  layers: layers("protomaps", FTW_FLAVOR, { lang: "en" }),
+  layers: withMixedCaseLabels(layers("protomaps", FTW_FLAVOR, { lang: "en" })),
   glyphs: `${TILES}/basemaps/fonts/{fontstack}/{range}.pbf`,
   sprite: `${TILES}/basemaps/sprites/v4/light`,
 };
