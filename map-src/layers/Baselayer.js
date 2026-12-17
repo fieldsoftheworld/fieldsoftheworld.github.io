@@ -1,12 +1,19 @@
-import { XYZ } from "ol/source";
-import TileLayer from 'ol/layer/WebGLTile.js';
+import VectorTileLayer from 'ol/layer/VectorTile.js';
+import { applyStyle, applyBackground } from 'ol-mapbox-style';
+
+// Keyless vector basemap from the Portolan tiles service, replacing the CARTO
+// raster basemap that now demands an API key. `portolan-positron` is a port of
+// the CARTO/Stamen Positron cartography, so this is close to what the map used
+// to look like.
+const STYLE_URL = 'https://tiles.portolan-sdi.org/basemaps/styles/portolan-positron.json';
 
 export function createBaselayer() {
-    return new TileLayer({
+    const layer = new VectorTileLayer({
+        declutter: true,
         displayInLayerSwitcher: false,
         title: 'Light Base',
-        source: new XYZ({
-          url: 'https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png',
-        })
-      })
+    });
+    applyStyle(layer, STYLE_URL);
+    applyBackground(layer, STYLE_URL);
+    return layer;
 }
