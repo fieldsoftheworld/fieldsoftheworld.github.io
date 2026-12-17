@@ -201,26 +201,189 @@ function withMixedCaseLabels(generated) {
   });
 }
 
-const style = {
-  version: 8,
-  name: "Fields of The World",
-  sources: {
-    protomaps: {
-      type: "vector",
-      url: `${TILES}/basemaps/protomaps.json`,
-      attribution: ATTRIBUTION,
-    },
+// The imagery flavor. When a Sentinel-2 year is switched on, the raster
+// covers the basemap's fills entirely, so what is wanted above it is the
+// road network and the labels and nothing else -- drawn to survive a dark,
+// noisy, arbitrary background rather than to sit on pale ground. Roads go
+// white over dark casings, labels white over a dark halo, and boundaries
+// take the brand's yellow-green, which is the one accent no satellite
+// imagery produces naturally.
+const HALO = "rgba(0, 0, 0, 0.72)";
+const CLEAR = "rgba(0, 0, 0, 0)";
+
+const FTW_IMAGERY_FLAVOR = {
+  ...FTW_FLAVOR,
+
+  // Every area the imagery should show through. These are dropped from the
+  // generated list anyway; they are set so that a layer which slips through
+  // the filter fails invisibly rather than painting a pale slab over the
+  // imagery.
+  background: CLEAR,
+  park_a: CLEAR,
+  park_b: CLEAR,
+  hospital: CLEAR,
+  industrial: CLEAR,
+  school: CLEAR,
+  wood_a: CLEAR,
+  wood_b: CLEAR,
+  pedestrian: CLEAR,
+  scrub_a: CLEAR,
+  scrub_b: CLEAR,
+  glacier: CLEAR,
+  sand: CLEAR,
+  beach: CLEAR,
+  aerodrome: CLEAR,
+  zoo: CLEAR,
+  military: CLEAR,
+  buildings: CLEAR,
+
+  // Not area tokens, whatever they look like: `earth` is the text halo of
+  // `places_country` and `pois`, `pier` colours a line, and `water` colours
+  // the river and stream lines as well as the dropped water fill. Setting
+  // any of them transparent silently deletes a mark. (The Portolan hybrid
+  // shipped all three wrong before review caught it.)
+  earth: HALO,
+  pier: "rgba(255, 255, 255, 0.5)",
+  water: "rgba(146, 198, 224, 0.8)",
+
+  // Roads: hierarchy by warmth as well as brightness, so a city does not
+  // become an undifferentiated white web. Only motorways take the warm
+  // khaki, the tone Google's hybrid uses.
+  minor_service_casing: "rgba(0, 0, 0, 0.34)",
+  minor_casing: "rgba(0, 0, 0, 0.4)",
+  link_casing: "rgba(0, 0, 0, 0.5)",
+  major_casing_late: "rgba(0, 0, 0, 0.52)",
+  highway_casing_late: "rgba(0, 0, 0, 0.6)",
+  other: "rgba(255, 255, 255, 0.3)",
+  minor_service: "rgba(255, 255, 255, 0.34)",
+  minor_a: "rgba(255, 255, 255, 0.4)",
+  minor_b: "rgba(255, 255, 255, 0.55)",
+  link: "rgba(240, 230, 205, 0.8)",
+  major_casing_early: "rgba(0, 0, 0, 0.52)",
+  major: "rgba(246, 240, 225, 0.88)",
+  highway_casing_early: "rgba(0, 0, 0, 0.6)",
+  highway: "rgba(228, 209, 161, 0.95)",
+  railway: "rgba(255, 255, 255, 0.42)",
+
+  bridges_other_casing: "rgba(0, 0, 0, 0.34)",
+  bridges_minor_casing: "rgba(0, 0, 0, 0.4)",
+  bridges_link_casing: "rgba(0, 0, 0, 0.5)",
+  bridges_major_casing: "rgba(0, 0, 0, 0.52)",
+  bridges_highway_casing: "rgba(0, 0, 0, 0.6)",
+  bridges_other: "rgba(255, 255, 255, 0.34)",
+  bridges_minor: "rgba(255, 255, 255, 0.55)",
+  bridges_link: "rgba(240, 230, 205, 0.8)",
+  bridges_major: "rgba(246, 240, 225, 0.88)",
+  bridges_highway: "rgba(228, 209, 161, 0.95)",
+
+  // Yellow-green: no imagery produces this hue, so borders stay readable
+  // over farmland, desert and forest alike, and it is a brand colour.
+  boundaries: "rgba(192, 216, 91, 0.85)",
+
+  roads_label_minor: "rgba(255, 255, 255, 0.85)",
+  roads_label_minor_halo: HALO,
+  roads_label_major: "#ffffff",
+  roads_label_major_halo: HALO,
+  ocean_label: "rgba(225, 240, 245, 0.9)",
+  subplace_label: "rgba(255, 255, 255, 0.85)",
+  subplace_label_halo: HALO,
+  city_label: "#ffffff",
+  city_label_halo: HALO,
+  state_label: "rgba(255, 255, 255, 0.8)",
+  state_label_halo: HALO,
+  country_label: "#ffffff",
+  address_label: "rgba(255, 255, 255, 0.75)",
+  address_label_halo: HALO,
+
+  pois: {
+    blue: "#a8dcf5",
+    green: "#b6e8a2",
+    lapis: "#b4c6f7",
+    pink: "#f9bcde",
+    red: "#ffb3a0",
+    slategray: "#d6dbe6",
+    tangerine: "#ffd194",
+    turquoise: "#a5f0ec",
   },
-  layers: withMixedCaseLabels(layers("protomaps", FTW_FLAVOR, { lang: "en" })),
-  glyphs: `${TILES}/basemaps/fonts/{fontstack}/{range}.pbf`,
-  sprite: `${TILES}/basemaps/sprites/v4/light`,
 };
 
-// Sanity check: every URL in the document must point at the keyless tiles
+// Shield text is painted with `roads_label_major`, which over imagery has to
+// be white -- but the shield sprite is a white pill, so white text renders
+// every shield blank. Shields are the one mark drawn on an opaque background
+// of their own, so they get ink.
+function withShieldTextColor(generated, color) {
+  return generated.map((layer) =>
+    layer.id === "roads_shields"
+      ? { ...layer, paint: { ...layer.paint, "text-color": color } }
+      : layer,
+  );
+}
+
+// Water labels take their halo from `water`, which has to stay a visible
+// blue for the river lines, leaving pale text on a pale halo over imagery.
+function withWaterLabelHalo(generated, color) {
+  return generated.map((layer) =>
+    layer.type === "symbol" && layer.id.startsWith("water_")
+      ? { ...layer, paint: { ...layer.paint, "text-halo-color": color } }
+      : layer,
+  );
+}
+
+function buildStyle(name, styleLayers) {
+  return {
+    version: 8,
+    name,
+    sources: {
+      protomaps: {
+        type: "vector",
+        url: `${TILES}/basemaps/protomaps.json`,
+        attribution: ATTRIBUTION,
+      },
+    },
+    layers: styleLayers,
+    glyphs: `${TILES}/basemaps/fonts/{fontstack}/{range}.pbf`,
+    sprite: `${TILES}/basemaps/sprites/v4/light`,
+  };
+}
+
+const ground = withMixedCaseLabels(layers("protomaps", FTW_FLAVOR, { lang: "en" }));
+const imagery = withWaterLabelHalo(
+  withShieldTextColor(
+    withMixedCaseLabels(layers("protomaps", FTW_IMAGERY_FLAVOR, { lang: "en" })),
+    "#1f2d36",
+  ),
+  HALO,
+);
+
+const isLabel = (layer) => layer.type === "symbol";
+const isLine = (layer) => layer.type === "line";
+
+// Four documents rather than one, because the map needs the basemap's pieces
+// at different heights in its layer stack.
+//
+// Labels are split off so they can be drawn ABOVE the field polygons: a
+// country or city name disappearing under a data patch is the one thing a
+// basemap label must not do, and OpenLayers stacks whole layers, so the only
+// way to get labels over the data is to make them a layer of their own.
+//
+// The imagery pair exists because a Sentinel-2 year hides the ground styling
+// completely; what belongs over the raster is roads and labels built for a
+// dark background, which is a different palette, not a different opacity.
+const DOCUMENTS = [
+  ["ftw-basemap.json", buildStyle("Fields of The World", ground.filter((l) => !isLabel(l)))],
+  ["ftw-labels.json", buildStyle("Fields of The World labels", ground.filter(isLabel))],
+  ["ftw-imagery.json", buildStyle("Fields of The World over imagery", imagery.filter(isLine))],
+  [
+    "ftw-imagery-labels.json",
+    buildStyle("Fields of The World labels over imagery", imagery.filter(isLabel)),
+  ],
+];
+
+// Sanity check: every URL in these documents must point at the keyless tiles
 // service. A stray absolute URL here would be a key-requiring basemap
 // sneaking back in, which is the bug this whole change exists to fix.
 const foreign = [];
-JSON.stringify(style, (key, value) => {
+JSON.stringify(DOCUMENTS, (key, value) => {
   for (const candidate of [key, value]) {
     if (typeof candidate === "string" && /^[a-z][a-z0-9+.-]*:\/\//i.test(candidate)) {
       if (!candidate.startsWith(`${TILES}/`)) foreign.push(candidate);
@@ -233,11 +396,14 @@ if (foreign.length > 0) {
   process.exit(1);
 }
 
-const outPath = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "public",
-  "ftw-basemap.json",
-);
-await mkdir(path.dirname(outPath), { recursive: true });
-await writeFile(outPath, `${JSON.stringify(style, null, 2)}\n`);
-console.log(`wrote ${outPath} (${style.layers.length} layers)`);
+const outDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
+await mkdir(outDir, { recursive: true });
+for (const [filename, document] of DOCUMENTS) {
+  if (document.layers.length === 0) {
+    console.error(`refusing to write: ${filename} has no layers`);
+    process.exit(1);
+  }
+  const outPath = path.join(outDir, filename);
+  await writeFile(outPath, `${JSON.stringify(document, null, 2)}\n`);
+  console.log(`wrote ${outPath} (${document.layers.length} layers)`);
+}

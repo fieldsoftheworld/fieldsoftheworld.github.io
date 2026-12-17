@@ -1,4 +1,4 @@
-export function createCustomLayerSwitcher(s2Layers, attribution, map) {
+export function createCustomLayerSwitcher(s2Layers, attribution, map, setImageryMode) {
   const container = document.createElement('div');
   container.className = 'custom-layer-switcher';
 
@@ -38,10 +38,14 @@ export function createCustomLayerSwitcher(s2Layers, attribution, map) {
             attribution.style.display = 'block';
           }
         });
+        // Imagery hides the pale basemap entirely, so swap the basemap to
+        // the palette built for a dark background.
+        setImageryMode(true);
       } else {
         // If unchecking, hide all s2 layers and attribution
         s2Layers.forEach(layer => layer.setVisible(false));
         attribution.style.display = 'none';
+        setImageryMode(false);
       }
     });
   });
