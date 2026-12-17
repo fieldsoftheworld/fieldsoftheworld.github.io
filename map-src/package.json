@@ -2,11 +2,13 @@
   "name": "map",
   "version": "1.0.0",
   "scripts": {
-    "start": "vite",
-    "build": "vite build",
+    "start": "npm run build:style && vite",
+    "build:style": "node build-basemap-style.mjs",
+    "build": "npm run build:style && vite build",
     "serve": "vite preview"
   },
   "devDependencies": {
+    "@protomaps/basemaps": "^5.7.2",
     "vite": "^5.4.0"
   },
   "dependencies": {
