@@ -1,10 +1,34 @@
 @import "node_modules/ol/ol.css";
 @import "node_modules/ol-ext/dist/ol-ext.css";
 
+/* FTW brand tokens and typography, mirroring static/css/styles.css so the
+   map reads as part of the site rather than a bolted-on viewer. The map
+   chrome uses the site's light-mode palette: Cyprus text on translucent
+   white panels, Mountain Meadow for interactive accents. */
+:root {
+  --ftw-cyprus:          #004747;
+  --ftw-mountain-meadow: #22a070;
+  --ftw-yellow-green:    #c0d85b;
+  --ftw-porcelain:       #e7eaf2;
+
+  --panel-bg:     rgba(255, 255, 255, 0.82);
+  --panel-border: rgba(0, 71, 71, 0.14);
+  --panel-shadow: 0 1px 2px rgba(0, 71, 71, 0.04),
+                  0 8px 24px rgba(0, 71, 71, 0.10);
+  --panel-blur:   blur(16px) saturate(180%);
+  --text:   var(--ftw-cyprus);
+  --text-2: rgba(0, 71, 71, 0.72);
+  --r: 10px;
+
+  --font-heading: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-body:    "Manrope", ui-sans-serif, system-ui, sans-serif;
+}
+
 html, body {
   margin: 0;
   height: 100%;
-  font-family: sans-serif;
+  font-family: var(--font-body);
+  color: var(--text);
 }
 #map {
   position: absolute;
@@ -15,43 +39,54 @@ html, body {
 }
 
 .source-link {
-  color: black;
-  font-size: 14px;
-  font-weight: bold;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .source-link a {
-  color: #0077cc;
-  text-decoration: underline;
-}
-
-.source-link a:hover {
-  color: #0077cc;
+  color: var(--ftw-mountain-meadow);
   text-decoration: underline;
 }
 
 h1 {
-  font-family: sans-serif;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
   position: absolute;
   margin: 0;
-  padding: 0.5rem 1rem;
-  background-color: rgba(0,0,0,0.4);
-  border-radius: 1rem;
-  color: white;
+  padding: 0.7rem 1.1rem;
+  background: var(--panel-bg);
+  backdrop-filter: var(--panel-blur);
+  -webkit-backdrop-filter: var(--panel-blur);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--r);
+  box-shadow: var(--panel-shadow);
+  color: var(--text);
   z-index: 2;
   left: 1rem;
   top: 1rem;
-  text-align: center;
+  text-align: left;
 }
 
 h1 .links {
   display: block;
-  font-size: 0.85rem;
+  margin-top: 0.15rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-2);
 }
 
-h1 a, a:hover {
-  color: white;
-  text-decoration: underline;
+h1 a {
+  color: var(--ftw-mountain-meadow);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(34, 160, 112, 0.35);
+}
+
+h1 a:hover {
+  border-bottom-color: var(--ftw-mountain-meadow);
 }
 
 #hint {
@@ -60,13 +95,14 @@ h1 a, a:hover {
 }
 
 .ol-popup {
-  font-family: sans-serif;
+  font-family: var(--font-body);
   position: absolute;
-  background-color: white;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  background-color: #ffffff;
+  box-shadow: var(--panel-shadow);
   padding: 1rem;
-  border-radius: 10px;
-  border: 1px solid #cccccc;
+  border-radius: var(--r);
+  border: 1px solid var(--panel-border);
+  color: var(--text);
   bottom: 12px;
   left: -50px;
   min-width: 400px;
@@ -77,11 +113,14 @@ h1 a, a:hover {
 .ol-popup p {
   margin: 0.5rem 0;
   padding: 0;
-  color: red;
+  color: var(--text-2);
 }
 .ol-popup h3 {
-  font-size: 1.05rem;
-  margin: 1.5rem 0 0.5rem;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text);
+  margin: 1.25rem 0 0.4rem;
 }
 .ol-popup h3:first-of-type {
   margin-top: 0;
@@ -141,10 +180,14 @@ h1 a, a:hover {
   position: absolute;
   top: 20px;
   right: 20px;
-  background: rgba(0, 0, 0, 0.4);
-  padding: 10px;
-  border-radius: 4px;
-  color: white;
+  background: var(--panel-bg);
+  backdrop-filter: var(--panel-blur);
+  -webkit-backdrop-filter: var(--panel-blur);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--panel-shadow);
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--r);
+  color: var(--text);
   font-size: 12px;
   z-index: 1000;
 }
@@ -154,11 +197,13 @@ h1 a, a:hover {
 }
 
 .group-title {
+  font-family: var(--font-heading);
   font-weight: 600;
   margin-bottom: 8px;
-  color: white;
-  font-size: 16px;
-  text-align: center;
+  color: var(--text);
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  text-align: left;
 }
 
 .layer-options {
@@ -170,10 +215,16 @@ h1 a, a:hover {
 .layer-options label {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   cursor: pointer;
-  color: white;
-  font-size: 14px;
+  color: var(--text-2);
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition: color 0.15s;
+}
+
+.layer-options label:hover {
+  color: var(--text);
 }
 
 .layer-options input[type="checkbox"] {
@@ -183,24 +234,26 @@ h1 a, a:hover {
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
-  border: 1px solid white;
-  border-radius: 2px;
+  border: 1.5px solid rgba(0, 71, 71, 0.3);
+  border-radius: 3px;
   position: relative;
+  transition: background-color 0.15s, border-color 0.15s;
 }
 
 /* Year-specific checkbox colors - only apply when checked */
-.layer-options input[type="checkbox"][data-year="2024"]:checked { border-color: white; }
-.layer-options input[type="checkbox"][data-year="2023"]:checked { border-color: white; }
-.layer-options input[type="checkbox"][data-year="2022"]:checked { border-color: white; }
-.layer-options input[type="checkbox"][data-year="2021"]:checked { border-color: white; }
-.layer-options input[type="checkbox"][data-year="2020"]:checked { border-color: white; }
-.layer-options input[type="checkbox"][data-year="2019"]:checked { border-color: white; }
-.layer-options input[type="checkbox"][data-year="2018"]:checked { border-color: white; }
-.layer-options input[type="checkbox"][data-year="2017"]:checked { border-color: white; }
+.layer-options input[type="checkbox"][data-year="2024"]:checked { border-color: var(--ftw-mountain-meadow); }
+.layer-options input[type="checkbox"][data-year="2023"]:checked { border-color: var(--ftw-mountain-meadow); }
+.layer-options input[type="checkbox"][data-year="2022"]:checked { border-color: var(--ftw-mountain-meadow); }
+.layer-options input[type="checkbox"][data-year="2021"]:checked { border-color: var(--ftw-mountain-meadow); }
+.layer-options input[type="checkbox"][data-year="2020"]:checked { border-color: var(--ftw-mountain-meadow); }
+.layer-options input[type="checkbox"][data-year="2019"]:checked { border-color: var(--ftw-mountain-meadow); }
+.layer-options input[type="checkbox"][data-year="2018"]:checked { border-color: var(--ftw-mountain-meadow); }
+.layer-options input[type="checkbox"][data-year="2017"]:checked { border-color: var(--ftw-mountain-meadow); }
 
 /* Checkbox checked state */
 .layer-options input[type="checkbox"]:checked {
-  background-color: black;
+  background-color: var(--ftw-mountain-meadow);
+  border-color: var(--ftw-mountain-meadow);
 }
 
 /* Custom checkmark */
@@ -221,38 +274,46 @@ h1 a, a:hover {
   position: absolute;
   bottom: 40px;
   right: 20px;
-  background: rgba(0, 0, 0, 0.4);
-  padding: 10px;
-  border-radius: 4px;
-  color: white;
+  background: var(--panel-bg);
+  backdrop-filter: var(--panel-blur);
+  -webkit-backdrop-filter: var(--panel-blur);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--panel-shadow);
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--r);
+  color: var(--text);
   font-size: 12px;
   z-index: 1000;
 }
 
 .legend-title {
+  font-family: var(--font-heading);
   font-weight: 600;
   margin-bottom: 8px;
-  color: white;
-  font-size: 16px;
-  text-align: center;
+  color: var(--text);
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  text-align: left;
 }
 
 .legend-item {
-  font-size: 14px;
   display: flex;
   align-items: center;
-  margin: 4px 0;
+  margin: 3px 0;
 }
 
 .legend-color {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   margin-right: 8px;
-  border: 1px solid white;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 71, 71, 0.18);
 }
 
 .legend-label {
-  color: white;
+  color: var(--text-2);
+  font-size: 0.82rem;
+  font-weight: 500;
 }
 
 /* Zoom controls positioning */
@@ -265,13 +326,18 @@ h1 a, a:hover {
 
 .ol-zoom-in,
 .ol-zoom-out {
-  background-color: rgba(0, 0, 0, 0.4) !important;
-  color: white !important;
-  border: 1px solid white !important;
+  background: var(--panel-bg) !important;
+  backdrop-filter: var(--panel-blur);
+  -webkit-backdrop-filter: var(--panel-blur);
+  color: var(--text) !important;
+  border: 1px solid var(--panel-border) !important;
+  box-shadow: var(--panel-shadow);
   margin: 2px;
   width: 30px !important;
   height: 30px !important;
   font-size: 18px !important;
+  font-family: var(--font-body);
+  transition: background-color 0.15s, color 0.15s;
 }
 
 .ol-zoom-in {
@@ -284,7 +350,8 @@ h1 a, a:hover {
 
 .ol-zoom-in:hover,
 .ol-zoom-out:hover {
-  background-color: rgba(0, 0, 0, 0.6);
+  background: rgba(255, 255, 255, 0.95) !important;
+  color: var(--ftw-mountain-meadow) !important;
 }
 
 /* Attribution styles */
@@ -292,39 +359,44 @@ h1 a, a:hover {
   position: absolute;
   bottom: 5px;
   left: 20px;
-  background: rgba(0, 0, 0, 0.4);
-  padding: 8px 12px;
-  border-radius: 4px;
-  color: white;
-  font-size: 12px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(10px) saturate(180%);
+  -webkit-backdrop-filter: blur(10px) saturate(180%);
+  border: 1px solid var(--panel-border);
+  padding: 5px 10px;
+  border-radius: 6px;
+  color: var(--text-2);
+  font-size: 0.7rem;
   z-index: 1000;
 }
 
 .map-attribution a {
-  color: white;
+  color: var(--ftw-mountain-meadow);
   text-decoration: none;
 }
 
 .map-attribution a:hover {
-  color: white;
   text-decoration: underline;
 }
 
-/* CARTO attribution styles */
+/* Basemap attribution styles */
 .basemap-attribution {
   position: absolute;
   bottom: 5px;
   right: 20px;
-  background: rgba(0, 0, 0, 0.4);
-  padding: 8px 12px;
-  border-radius: 4px;
-  color: white;
-  font-size: 12px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(10px) saturate(180%);
+  -webkit-backdrop-filter: blur(10px) saturate(180%);
+  border: 1px solid var(--panel-border);
+  padding: 5px 10px;
+  border-radius: 6px;
+  color: var(--text-2);
+  font-size: 0.7rem;
   z-index: 1000;
 }
 
 .basemap-attribution a {
-  color: white;
+  color: var(--ftw-mountain-meadow);
   text-decoration: none;
 }
 
