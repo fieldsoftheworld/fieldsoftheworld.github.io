@@ -346,19 +346,23 @@ function buildStyle(name, styleLayers) {
   };
 }
 
-const ground = withLegiblePoiFallback(
-  withMixedCaseLabels(layers("protomaps", FTW_FLAVOR, { lang: "en" })),
-  FTW_FLAVOR.city_label,
+const ground = withSafeTextFields(
+  withLegiblePoiFallback(
+    withMixedCaseLabels(layers("protomaps", FTW_FLAVOR, { lang: "en" })),
+    FTW_FLAVOR.city_label,
+  ),
 );
-const imagery = withLegiblePoiFallback(
+const imagery = withSafeTextFields(
+  withLegiblePoiFallback(
   withWaterLabelHalo(
     withShieldTextColor(
         withMixedCaseLabels(layers("protomaps", FTW_IMAGERY_FLAVOR, { lang: "en" })),
       "#1f2d36",
     ),
-    HALO,
+      HALO,
+    ),
+    "#ffffff",
   ),
-  "#ffffff",
 );
 
 // Upstream spends `earth` on the `pois` layer twice: as the text-halo-color
@@ -375,6 +379,45 @@ function withLegiblePoiFallback(generated, color) {
     const expression = [...layer.paint["text-color"]];
     expression[expression.length - 1] = color;
     return { ...layer, paint: { ...layer.paint, "text-color": expression } };
+  });
+}
+
+// Label text has to be a plain string by the time it reaches OpenLayers,
+// and upstream's text-fields are not.
+//
+// Two separate problems, both of which blank the map rather than just the
+// label: OpenLayers renders text by calling `.split("\n")` on it, and a
+// throw inside the render loop stops every layer, not one.
+//
+//   1. `shield_text` and `addr_housenumber` are numbers for most features.
+//      Vector tile properties are typed; MapLibre coerces internally and
+//      never sees this, which is why upstream ships a bare `get`.
+//   2. Every name label is a deeply nested `case` that picks between
+//      `format` expressions for bilingual and multi-script rendering --
+//      and one branch returns a bare `["get", "name:en"]`. Evaluated
+//      through ol-mapbox-style the `format` arms produce a Formatted
+//      object, which OpenLayers cannot split.
+//
+// The second is the one that took the live map out at zoom 13. It is not
+// ours and not new: these layers come straight from the generator, so every
+// protomaps style rendered through ol-mapbox-style has it.
+//
+// The map asks for English (`lang: "en"`) and the glyph service serves Noto
+// Sans only, so the multi-script machinery buys nothing here. Swapping it
+// for the name it would have chosen anyway costs the bilingual second line
+// and nothing else.
+function withSafeTextFields(generated) {
+  const NAME = ["coalesce", ["get", "name:en"], ["get", "name"], ""];
+  return generated.map((layer) => {
+    const field = layer.layout?.["text-field"];
+    if (layer.type !== "symbol" || field === undefined) return layer;
+    // A layer labelling something other than a place name -- a shield, a
+    // house number -- keeps its own property and only gains the coercion.
+    const text =
+      Array.isArray(field) && field[0] === "get"
+        ? ["to-string", field]
+        : ["to-string", NAME];
+    return { ...layer, layout: { ...layer.layout, "text-field": text } };
   });
 }
 
